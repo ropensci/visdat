@@ -93,3 +93,28 @@ test_that("column percentage between 0.1% and 0.5% is reported as <1%", {
   vis_miss_percentages <- vis_miss(x, sort_miss = TRUE)
   vdiffr::expect_doppelganger("vis_miss_percentages", vis_miss_percentages)
 })
+
+test_that("vis_miss uses missing colour and label when all values are NA", {
+  all_na <- tibble::tibble(x = c(NA, NA, NA), y = c(NA, NA, NA))
+  p_all_na <- vis_miss(all_na)
+  built_all_na <- ggplot2::ggplot_build(p_all_na)
+  guide_all_na <- ggplot2::get_guide_data(p_all_na, "fill")
+
+  expect_equal(unique(built_all_na$data[[1]]$fill), "grey20")
+  expect_equal(guide_all_na$fill, "grey20")
+  expect_equal(as.character(guide_all_na$.label), "Missing \n(100%)")
+
+  p_all_na_no_perc <- vis_miss(all_na, show_perc = FALSE)
+  guide_no_perc <- ggplot2::get_guide_data(p_all_na_no_perc, "fill")
+  expect_equal(guide_no_perc$fill, "grey20")
+  expect_equal(as.character(guide_no_perc$.label), "Missing")
+
+  all_pres <- tibble::tibble(x = c(1, 2, 3), y = c(4, 5, 6))
+  p_all_pres <- vis_miss(all_pres)
+  built_all_pres <- ggplot2::ggplot_build(p_all_pres)
+  guide_all_pres <- ggplot2::get_guide_data(p_all_pres, "fill")
+
+  expect_equal(unique(built_all_pres$data[[1]]$fill), "grey80")
+  expect_equal(guide_all_pres$fill, "grey80")
+  expect_equal(as.character(guide_all_pres$.label), "Present (100%)")
+})
