@@ -1,5 +1,9 @@
 # visdat (development version)
 
+## Bug Fix
+
+* Resolved issue where when entire dataset was missing, the legend colour was grey instead of dark-grey/black (#98). Thank you [@M-Colley](https://github.com/M-Colley) for the fix in PR #178.
+
 # visdat 0.6.1 (2026/08/12) "Don't I Hold You, Wheat"
 
 ## New features

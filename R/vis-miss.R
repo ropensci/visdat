@@ -128,12 +128,12 @@ vis_miss <- function(
     ggplot2::scale_fill_manual(
       name = "",
       values = c(
-        "grey80",
-        "grey20"
+        "FALSE" = "grey80",
+        "TRUE" = "grey20"
       ),
       labels = c(
-        p_pres_lab,
-        p_miss_lab
+        "FALSE" = p_pres_lab,
+        "TRUE" = p_miss_lab
       )
     ) +
     ggplot2::guides(fill = ggplot2::guide_legend(reverse = TRUE)) +

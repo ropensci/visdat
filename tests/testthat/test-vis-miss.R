@@ -93,3 +93,17 @@ test_that("column percentage between 0.1% and 0.5% is reported as <1%", {
   vis_miss_percentages <- vis_miss(x, sort_miss = TRUE)
   vdiffr::expect_doppelganger("vis_miss_percentages", vis_miss_percentages)
 })
+
+test_that("vis_miss uses missing colour and label when all values are NA", {
+  all_na <- tibble::tibble(x = c(NA, NA, NA), y = c(NA, NA, NA))
+  vis_all_na <- vis_miss(all_na)
+  vdiffr::expect_doppelganger("vis_all_na", vis_all_na)
+
+  all_pres <- tibble::tibble(x = c(1, 2, 3), y = c(4, 5, 6))
+  vis_all_pres <- vis_miss(all_pres)
+  vdiffr::expect_doppelganger("vis_all_pres", vis_all_pres)
+
+  some_miss <- tibble::tibble(x = c(1, 2, NA), y = c(NA, 5, 6))
+  vis_some_miss <- vis_miss(some_miss)
+  vdiffr::expect_doppelganger("vis_some_miss", vis_some_miss)
+})
