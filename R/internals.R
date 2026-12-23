@@ -119,27 +119,49 @@ vis_create_ <- function(x) {
     ggplot2::guides(colour = "none")
 }
 
-vis_dat_scale_fill_manual <- function(values) {
-  ggplot2::scale_fill_manual(
-    limits = c(
-      "character",
-      "date",
-      "factor",
-      "integer",
-      "logical",
-      "numeric"
-    ),
-    breaks = c(
-      "character", # red
-      "date", # orange
-      "factor", # yellow
-      "integer", # light blue
-      "logical", # mid blue
-      "numeric"
-    ), # dark blue
-    values = values,
-    na.value = "grey"
+#' (Internal) Fill scale giving every type in the data a colour
+#'
+#' Common types always get the same colour. Any other type, such as "ordered",
+#'   gets an extra colour, so that only missing values are ever grey.
+#'
+#' @param values six colours, for character, date, factor, integer, logical,
+#'   and numeric, in that order
+#' @param types character vector of the types in the data, can contain NA
+#'
+#' @return a ggplot2 fill scale
+#' @keywords internal
+#' @noRd
+vis_dat_scale_fill_manual <- function(values, types) {
+  names(values) <- c(
+    "character",
+    "date",
+    "factor",
+    "integer",
+    "logical",
+    "numeric"
   )
+  # `vis_dat()` uses class names, `vis_guess()` uses readr's names
+  values[c("Date", "double")] <- values[c("date", "numeric")]
+
+  other_types <- types |> setdiff(c(names(values), NA)) |> sort()
+  n_other_types <- length(other_types)
+
+  # pink, purple, brown: distinct from both palettes and from grey
+  extra_colours <- c("#c51b7d", "#40004b", "#543005")
+  needs_more_colours <- n_other_types > length(extra_colours)
+  if (needs_more_colours) {
+    blend_colours <- scales::gradient_n_pal(extra_colours)
+    extra_colours <- seq(0, 1, length.out = n_other_types) |> blend_colours()
+  }
+  values[other_types] <- extra_colours[seq_along(other_types)]
+
+  # with zero rows, ggplot2 warns that no names match the data
+  data_has_no_rows <- length(types) == 0
+  if (data_has_no_rows) {
+    values <- unname(values)
+  }
+
+  ggplot2::scale_fill_manual(values = values, na.value = "grey")
 }
 
 #' (Internal) Add a specific palette to a visdat plot
@@ -186,9 +208,14 @@ add_vis_dat_pal <- function(vis_plot, palette) {
   if (palette == "default") {
     vis_plot
   } else if (palette == "qual") {
-    vis_plot + vis_dat_scale_fill_manual(vis_pal_qual)
+    vis_plot +
+      vis_dat_scale_fill_manual(vis_pal_qual, types = vis_plot$data$valueType)
   } else if (palette == "cb_safe") {
-    vis_plot + vis_dat_scale_fill_manual(vis_pal_cb_safe)
+    vis_plot +
+      vis_dat_scale_fill_manual(
+        vis_pal_cb_safe,
+        types = vis_plot$data$valueType
+      )
   } else {
     cli::cli_abort(
       c(
