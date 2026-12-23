@@ -22,5 +22,7 @@ export(vis_guess)
 export(vis_histogram)
 export(vis_miss)
 export(vis_value)
-importFrom(stats,cor)
-importFrom(stats,setNames)
+importFrom(stats,
+  cor,
+  setNames
+)
