@@ -13,6 +13,21 @@ test_that("vis_guess creates the right plot", {
   vdiffr::expect_doppelganger("vis_guess default", vis_guess_plot_default)
 })
 
+test_that("vis_guess palettes only show missing values in grey (#55)", {
+  skip_on_cran()
+  skip_on_ci()
+  one_missing <- data.frame(x = c("1.5", "2024-01-01", "10:00:00", NA))
+
+  vdiffr::expect_doppelganger(
+    "vis_guess qual one missing",
+    vis_guess(one_missing, palette = "qual")
+  )
+  vdiffr::expect_doppelganger(
+    "vis_guess cb safe one missing",
+    vis_guess(one_missing, palette = "cb_safe")
+  )
+})
+
 test_that("vis_guess fails when the wrong palette is provided", {
   expect_snapshot(
     error = TRUE,

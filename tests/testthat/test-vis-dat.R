@@ -24,6 +24,41 @@ test_that("vis_dat doesn't fail when using diamonds", {
   expect_s3_class(vis_dat(ggplot2::diamonds), "gg")
 })
 
+test_that("vis_dat palettes only show missing values in grey (#55)", {
+  skip_on_cran()
+  skip_on_ci()
+  # the last four types have no fixed colour, one more than the extra colours
+  no_missing <- tibble::tibble(
+    number = 1.5,
+    date = as.Date("2024-01-01"),
+    datetime = as.POSIXct("2024-01-01", tz = "UTC"),
+    duration = as.difftime(1, units = "mins"),
+    list = list(1),
+    ordered = factor("a", ordered = TRUE)
+  )
+
+  vdiffr::expect_doppelganger(
+    "vis_dat qual no missing",
+    vis_dat(no_missing, palette = "qual")
+  )
+  vdiffr::expect_doppelganger(
+    "vis_dat cb safe no missing",
+    vis_dat(no_missing, palette = "cb_safe")
+  )
+})
+
+test_that("vis_dat palettes don't give a warning for zero rows", {
+  no_rows <- iris[0, ]
+  no_rows |>
+    vis_dat(palette = "qual") |>
+    ggplot2::ggplot_build() |>
+    expect_no_warning()
+  no_rows |>
+    vis_dat(palette = "cb_safe") |>
+    ggplot2::ggplot_build() |>
+    expect_no_warning()
+})
+
 test_that("vis_dat fails when the wrong palette is provided", {
   expect_snapshot(
     error = TRUE,
