@@ -35,7 +35,7 @@ vis_binary <- function(
     vis_gather_() |>
     dplyr::mutate(value = vis_extract_value_(data)) |>
     dplyr::mutate(
-      valueType = forcats::as_factor(valueType),
+      valueType = factor(valueType),
       value = forcats::as_factor(value),
       variable = forcats::fct_relevel(variable, order)
     ) |>
@@ -45,10 +45,15 @@ vis_binary <- function(
     # add info about the axes
     ggplot2::scale_x_discrete(position = "top") +
     ggplot2::scale_fill_manual(
+      # named, so the colours do not depend on which value comes first
       values = c(
-        col_zero, # zero
-        col_one
-      ), # one
+        "0" = col_zero,
+        "1" = col_one,
+        "FALSE" = col_zero,
+        "TRUE" = col_one
+      ),
+      # the default limits give a warning for zero rows
+      limits = force,
       na.value = col_na
     )
 }
