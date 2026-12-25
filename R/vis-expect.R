@@ -89,7 +89,7 @@ vis_expect <- function(data, expectation, show_perc = TRUE) {
 
   vis_expect_plot <- data_expect |>
     ggplot2::ggplot(ggplot2::aes(x = variable, y = rows)) +
-    ggplot2::geom_raster(ggplot2::aes(fill = valueType)) +
+    ggplot2::geom_raster(ggplot2::aes(fill = valueType), show.legend = TRUE) +
     ggplot2::theme_minimal() +
     ggplot2::labs(x = "", y = "Observations") +
     # flip the axes
@@ -97,6 +97,8 @@ vis_expect <- function(data, expectation, show_perc = TRUE) {
     ggplot2::scale_x_discrete(position = "top") +
     ggplot2::scale_fill_manual(
       name = "",
+      # keep both results in the legend when only one of them occurs
+      limits = \(x) union(c("FALSE", "TRUE"), x),
       values = c(
         "#998ec3", # purple
         "#f1a340", # orange
@@ -142,7 +144,7 @@ vis_expect <- function(data, expectation, show_perc = TRUE) {
 expect_frame <- function(data, expectation) {
   my_fun <- purrr::as_mapper(expectation)
 
-  purrr::map_dfc(data, my_fun)
+  purrr::map_dfc(data, \(x) as.logical(my_fun(x)))
 }
 
 
@@ -161,11 +163,7 @@ expect_frame <- function(data, expectation) {
 expect_guide_label <- function(x) {
   p_expect <- (mean(as.matrix(x), na.rm = TRUE) * 100)
 
-  if (p_expect == 0) {
-    p_expect_false_lab <- "No Expectations True"
-
-    p_expect_true_lab <- "Present (100%)"
-  } else if (p_expect < 0.1) {
+  if (p_expect > 0 && p_expect < 0.1) {
     p_expect_false_lab <- "TRUE (< 0.1%)"
 
     p_expect_true_lab <- "FALSE (> 99.9%)"
