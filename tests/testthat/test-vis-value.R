@@ -25,3 +25,19 @@ test_that("vis_value works when there is data of constant value", {
   skip_on_ci()
   vdiffr::expect_doppelganger("vis_value constant", vis_value_constant)
 })
+
+test_that("vis_value works when missing values split a constant column", {
+  constant <- data.frame(split = c(5, NA, 5), zero = 0, missing = NA_real_)
+  vdiffr::expect_doppelganger(
+    "vis_value constant with missings",
+    vis_value(constant, na_colour = "red")
+  )
+})
+
+test_that("scale_01 returns 1 for a constant and keeps missing values", {
+  expect_equal(scale_01(c(5, NA, 5)), c(1, NA, 1))
+  expect_equal(scale_01(c(0, 0)), c(1, 1))
+  expect_equal(scale_01(c(NA_real_, NA)), c(NA_real_, NA))
+  # not constant, but no two adjacent values differ
+  expect_equal(scale_01(c(1, NA, 3, NA, 2)), c(0, NA, 1, NA, 0.5))
+})
