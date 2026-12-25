@@ -35,3 +35,13 @@ test_that("vis_compare fails when an object of the wrong class is provided", {
     vis_compare(AirPassengers, AirPassengers)
   )
 })
+
+test_that("vis_compare keeps the values of both data frames in their cells", {
+  # columns are compared by position
+  df1 <- data.frame(z = 1, a = 2)
+  df2 <- data.frame(b = 3, y = 4)
+  cells <- vis_compare(df1, df2)$data
+  expect_equal(cells$variable, c("a", "z"))
+  expect_equal(cells$value_df1, c("2", "1"))
+  expect_equal(cells$value_df2, c("4", "3"))
+})

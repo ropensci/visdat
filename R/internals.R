@@ -78,9 +78,12 @@ vis_gather_ <- function(x) {
 #' @keywords internal
 #'
 vis_extract_value_ <- function(x) {
+  # `vis_gather_()` sorts the cells of a row by variable name
+  sorted <- tibble::tibble(variable = names(x)) |> dplyr::arrange(variable)
+
   data_longer <- tidyr::pivot_longer(
     data = x,
-    cols = dplyr::everything(),
+    cols = dplyr::all_of(sorted$variable),
     names_to = "variable",
     values_to = "value",
     values_transform = list(value = as.character)
