@@ -90,6 +90,12 @@ test_that("data_vis_dat gets the data properly", {
   expect_snapshot(the_vis_dat_data)
 })
 
+test_that("data_vis_dat keeps each value in its own cell", {
+  cells <- data_vis_dat(data.frame(z = c(1.5, 2.5), a = c("u", "v")))
+  expect_equal(cells$variable, c("a", "z", "a", "z"))
+  expect_equal(cells$value, c("u", "1.5", "v", "2.5"))
+})
+
 test_that("data_vis_dat gets the data properly for groups", {
   expect_type(the_vis_dat_data_month, "list")
   expect_s3_class(the_vis_dat_data_month, "data.frame")

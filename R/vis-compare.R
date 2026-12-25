@@ -39,7 +39,8 @@ vis_compare <- function(df1, df2) {
     vis_gather_() |>
     dplyr::mutate(
       value_df1 = vis_extract_value_(df1),
-      value_df2 = vis_extract_value_(df2)
+      # cells are matched by position, so use the column names of df1
+      value_df2 = vis_extract_value_(purrr::set_names(df2, names(df1)))
     )
 
   # then we plot it
