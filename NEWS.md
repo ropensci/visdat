@@ -2,6 +2,7 @@
 
 ## Bug Fix
 
+* `vis_value()` no longer fails for a column with missing values in which no two neighbouring values differ, such as a column of only missing values. A column of zeros is no longer shown as missing (#184).
 * Resolved issue where when entire dataset was missing, the legend colour was grey instead of dark-grey/black (#98). Thank you [@M-Colley](https://github.com/M-Colley) for the fix in PR #178.
 * `vis_dat()` and `vis_guess()` no longer show dates, datetimes, doubles, and other types as missing when using `palette = "cb_safe"` or `palette = "qual"`. The legend now shows only the types in the data (#55).
 

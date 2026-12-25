@@ -372,7 +372,7 @@ test_if_all_binary <- function(data) {
   }
 }
 
-monotonic <- function(x) all(diff(x) == 0)
+monotonic <- function(x) length(unique(x[!is.na(x)])) <= 1
 
 #' Scale a vector between 0 and one.
 #'
@@ -383,7 +383,7 @@ monotonic <- function(x) all(diff(x) == 0)
 #' @keywords internal
 scale_01 <- function(x) {
   if (monotonic(x)) {
-    return((x / x))
+    return(ifelse(is.na(x), NA_real_, 1))
   }
   (x - min(x, na.rm = TRUE)) / diff(range(x, na.rm = TRUE))
 }
