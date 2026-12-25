@@ -1,7 +1,7 @@
 #' Return data used to create vis_cor plot
 #'
 #' @param x data.frame
-#' @param ... extra arguments (currently unused)
+#' @param ... extra arguments, passed on to each group of a grouped data.frame
 #'
 #' @return data frame
 #' @name data-vis-cor
@@ -66,5 +66,5 @@ data_vis_cor.data.frame <- function(
 #' @rdname data-vis-cor
 #' @export
 data_vis_cor.grouped_df <- function(x, ...) {
-  group_by_fun(x, data_vis_cor)
+  group_by_fun(x, data_vis_cor, ...)
 }

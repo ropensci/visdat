@@ -19,7 +19,7 @@ data_vis_miss(x, ...)
 \arguments{
 \item{x}{data.frame}
 
-\item{...}{extra arguments (currently unused)}
+\item{...}{extra arguments, passed on to each group of a grouped data.frame}
 
 \item{cluster}{logical - whether to cluster missingness. Default is FALSE.}
 }
