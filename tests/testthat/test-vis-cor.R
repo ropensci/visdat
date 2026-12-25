@@ -44,3 +44,15 @@ test_that("data_vis_cor gets the data properly for groups", {
   expect_s3_class(the_vis_cor_data_month, "data.frame")
   expect_snapshot(the_vis_cor_data_month)
 })
+
+test_that("vis_cor uses cor_method and na_action in each facet", {
+  cells <- vis_cor(
+    airquality,
+    cor_method = "spearman",
+    na_action = "complete.obs",
+    facet = Month
+  )$data
+  may <- airquality[airquality$Month == 5, names(airquality) != "Month"]
+  expected <- cor(may, method = "spearman", use = "complete.obs")
+  expect_equal(cells$value[cells$Month == 5], as.vector(expected))
+})

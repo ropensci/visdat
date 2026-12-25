@@ -1,7 +1,7 @@
 #' Return data used to create vis_miss plot
 #'
 #' @param x data.frame
-#' @param ... extra arguments (currently unused)
+#' @param ... extra arguments, passed on to each group of a grouped data.frame
 #'
 #' @return data frame
 #' @name data-vis-miss
@@ -44,7 +44,7 @@ data_vis_miss.data.frame <- function(x, cluster = FALSE, ...) {
     purrr::map_df(\(x) fingerprint(x) |> is.na())
 
   # switch for creating the missing clustering
-  if (cluster) {
+  if (cluster && nrow(x) > 1) {
     # this retrieves a row order of the clustered missingness
     row_order_index <- stats::dist(x.na * 1) |>
       stats::hclust(method = "mcquitty") |>
@@ -71,5 +71,5 @@ data_vis_miss.data.frame <- function(x, cluster = FALSE, ...) {
 #' @rdname data-vis-miss
 #' @export
 data_vis_miss.grouped_df <- function(x, ...) {
-  group_by_fun(x, data_vis_miss)
+  group_by_fun(x, data_vis_miss, ...)
 }

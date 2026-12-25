@@ -81,6 +81,16 @@ test_that("data_vis_miss gets the data properly for groups", {
   expect_snapshot(the_vis_miss_data_month)
 })
 
+test_that("vis_miss clusters the rows of each facet", {
+  # the second facet has a single row, which cannot be clustered
+  x <- data.frame(g = c(1, 1, 1, 1, 2), a = c(NA, 1, NA, 1, 1))
+  cells <- vis_miss(x, cluster = TRUE, facet = g)$data
+  one_facet <- vis_miss(x[1:4, "a", drop = FALSE], cluster = TRUE)$data
+
+  expect_equal(cells$valueType[cells$g == 1], one_facet$valueType)
+  expect_equal(cells$valueType[cells$g == 2], "FALSE")
+})
+
 test_that("column percentage between 0.1% and 0.5% is reported as <1%", {
   x <- data.frame(
     miss_0 = rep(1, 10000),

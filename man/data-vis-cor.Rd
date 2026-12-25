@@ -24,7 +24,7 @@ data_vis_cor(x, ...)
 \arguments{
 \item{x}{data.frame}
 
-\item{...}{extra arguments (currently unused)}
+\item{...}{extra arguments, passed on to each group of a grouped data.frame}
 
 \item{cor_method}{correlation method to use, from \code{cor}: "a character
 string indicating which correlation coefficient (or covariance) is to be
