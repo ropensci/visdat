@@ -10,7 +10,8 @@ vis_dat(
   palette = "default",
   warn_large_data = TRUE,
   large_data_size = 9e+05,
-  facet
+  facet,
+  show_perc = TRUE
 )
 }
 \arguments{
@@ -37,6 +38,10 @@ note for more details.}
 by. By default there is no facetting. Only one variable can be facetted.
 You can get the data structure using \code{data_vis_dat} and the facetted
 structure by using \code{group_by} and then \code{data_vis_dat}.}
+
+\item{show_perc}{logical. TRUE adds the percentage of each class across the
+plotted cells into the legend (excluding the \code{facet} column when
+\code{facet} is supplied). Default value is TRUE.}
 }
 \value{
 \code{ggplot2} object displaying the type of values in the data frame and

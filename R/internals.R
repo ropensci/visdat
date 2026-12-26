@@ -127,11 +127,17 @@ vis_create_ <- function(x) {
 #' @param values six colours, for character, date, factor, integer, logical,
 #'   and numeric, in that order
 #' @param types character vector of the types in the data, can contain NA
+#' @param labels legend labels or labeller function passed to
+#'   `ggplot2::scale_fill_manual()` (default `ggplot2::waiver()`)
 #'
 #' @return a ggplot2 fill scale
 #' @keywords internal
 #' @noRd
-vis_dat_scale_fill_manual <- function(values, types) {
+vis_dat_scale_fill_manual <- function(
+  values,
+  types,
+  labels = ggplot2::waiver()
+) {
   names(values) <- c(
     "character",
     "date",
@@ -161,7 +167,11 @@ vis_dat_scale_fill_manual <- function(values, types) {
     values <- unname(values)
   }
 
-  ggplot2::scale_fill_manual(values = values, na.value = "grey")
+  ggplot2::scale_fill_manual(
+    values = values,
+    na.value = "grey",
+    labels = labels
+  )
 }
 
 #' (Internal) Add a specific palette to a visdat plot
@@ -174,6 +184,9 @@ vis_dat_scale_fill_manual <- function(values, types) {
 #'   colours for each Type. "cb_safe" is a set of colours that are appropriate
 #'   for those with colourblindness. "qual" and "cb_safe" are drawn from
 #'   http://colorbrewer2.org/.
+#' @param labels legend labels or labeller function passed to the fill scale
+#'   (default `ggplot2::waiver()`). When `palette == "default"` and `labels` is
+#'   not a `waiver`, `ggplot2::scale_fill_discrete(labels = labels)` is added.
 #'
 #' @return a visdat plot with a particular palette
 #' @keywords internal
@@ -183,7 +196,7 @@ vis_dat_scale_fill_manual <- function(values, types) {
 #' # see internal use inside vis_guess and vis_dat
 #' }
 #'
-add_vis_dat_pal <- function(vis_plot, palette) {
+add_vis_dat_pal <- function(vis_plot, palette, labels = ggplot2::waiver()) {
   # palette options: http://docs.ggplot2.org/current/discrete_scale.html
   # qualitative, 6 colours --------------------------------------------------
   vis_pal_qual <- c(
@@ -206,15 +219,24 @@ add_vis_dat_pal <- function(vis_plot, palette) {
   ) # dark blue
 
   if (palette == "default") {
-    vis_plot
+    if (inherits(labels, "waiver")) {
+      vis_plot
+    } else {
+      vis_plot + ggplot2::scale_fill_discrete(labels = labels)
+    }
   } else if (palette == "qual") {
     vis_plot +
-      vis_dat_scale_fill_manual(vis_pal_qual, types = vis_plot$data$valueType)
+      vis_dat_scale_fill_manual(
+        vis_pal_qual,
+        types = vis_plot$data$valueType,
+        labels = labels
+      )
   } else if (palette == "cb_safe") {
     vis_plot +
       vis_dat_scale_fill_manual(
         vis_pal_cb_safe,
-        types = vis_plot$data$valueType
+        types = vis_plot$data$valueType,
+        labels = labels
       )
   } else {
     cli::cli_abort(
@@ -289,6 +311,50 @@ miss_guide_label <- function(x) {
   label_frame <- tibble::tibble(p_miss_lab, p_pres_lab)
 
   return(label_frame)
+}
+
+
+#' Label the legend with the percent of each class
+#'
+#' `dat_guide_label` is an internal function for `vis_dat` to build legend
+#'   labels showing the percentage of each class in the data.
+#'
+#' @param value_types character vector of cell types (may contain `NA`).
+#'
+#' @return a labeller function suitable for the `labels` argument of a
+#'   discrete ggplot2 fill scale, or `ggplot2::waiver()` when empty.
+#' @noRd
+#' @keywords internal
+#'
+dat_guide_label <- function(value_types) {
+  total <- length(value_types)
+  if (total == 0) {
+    return(ggplot2::waiver())
+  }
+
+  unique_types <- unique(value_types)
+  counts <- tabulate(match(value_types, unique_types))
+
+  function(breaks) {
+    if (length(breaks) == 0) {
+      return(character(0))
+    }
+    idx <- match(breaks, unique_types)
+    pcts <- (counts[idx] / total) * 100
+    pct_labels <- dplyr::case_when(
+      is.na(pcts) ~ NA_character_,
+      pcts == 100 ~ "100%",
+      pcts < 0.1 ~ "< 0.1%",
+      pcts > 99.9 ~ "> 99.9%",
+      .default = paste0(round(pcts, 1), "%")
+    )
+    break_names <- ifelse(is.na(breaks), "NA", breaks)
+    ifelse(
+      is.na(pct_labels),
+      break_names,
+      as.character(glue::glue("{break_names} ({pct_labels})"))
+    )
+  }
 }
 
 

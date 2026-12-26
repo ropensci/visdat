@@ -50,6 +50,10 @@ test_that("vis_dat palettes only show missing values in grey (#55)", {
 test_that("vis_dat palettes don't give a warning for zero rows", {
   no_rows <- iris[0, ]
   no_rows |>
+    vis_dat() |>
+    ggplot2::ggplot_build() |>
+    expect_no_warning()
+  no_rows |>
     vis_dat(palette = "qual") |>
     ggplot2::ggplot_build() |>
     expect_no_warning()
@@ -57,6 +61,57 @@ test_that("vis_dat palettes don't give a warning for zero rows", {
     vis_dat(palette = "cb_safe") |>
     ggplot2::ggplot_build() |>
     expect_no_warning()
+})
+
+test_that("vis_dat shows class percentages in legend by default (#29)", {
+  expected_labs <- c(
+    "character (21.1%)",
+    "factor (31.1%)",
+    "logical (22.2%)",
+    "numeric (21.1%)",
+    "NA (4.4%)"
+  )
+  for (pal in c("default", "qual", "cb_safe")) {
+    guide_with_perc <- ggplot2::get_guide_data(
+      vis_dat(typical_data, palette = pal),
+      "fill"
+    )
+    expect_identical(guide_with_perc$.label, expected_labs)
+
+    guide_no_perc <- ggplot2::get_guide_data(
+      vis_dat(typical_data, palette = pal, show_perc = FALSE),
+      "fill"
+    )
+    expect_identical(
+      guide_no_perc$.label,
+      c("character", "factor", "logical", "numeric", NA_character_)
+    )
+  }
+})
+
+test_that("vis_dat formats edge-case legend percentages (#29)", {
+  tiny_na <- data.frame(a = c(1:10000, NA))
+  expect_identical(
+    ggplot2::get_guide_data(vis_dat(tiny_na), "fill")$.label,
+    c("integer (> 99.9%)", "NA (< 0.1%)")
+  )
+
+  all_int <- data.frame(a = 1:5)
+  expect_identical(
+    ggplot2::get_guide_data(vis_dat(all_int), "fill")$.label,
+    "integer (100%)"
+  )
+
+  all_na <- data.frame(a = c(NA, NA))
+  expect_identical(
+    ggplot2::get_guide_data(vis_dat(all_na), "fill")$.label,
+    "NA (100%)"
+  )
+
+  expect_identical(
+    ggplot2::get_guide_data(vis_dat(airquality, facet = Month), "fill")$.label,
+    c("integer (74.2%)", "numeric (20%)", "NA (5.8%)")
+  )
 })
 
 test_that("vis_dat fails when the wrong palette is provided", {

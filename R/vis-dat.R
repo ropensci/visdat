@@ -29,6 +29,10 @@
 #'   You can get the data structure using `data_vis_dat` and the facetted
 #'   structure by using `group_by` and then `data_vis_dat`.
 #'
+#' @param show_perc logical. TRUE adds the percentage of each class across the
+#'   plotted cells into the legend (excluding the `facet` column when `facet`
+#'   is supplied). Default value is TRUE.
+#'
 #' @return `ggplot2` object displaying the type of values in the data frame and
 #'   the position of any missing values.
 #'
@@ -69,7 +73,8 @@ vis_dat <- function(
   palette = "default",
   warn_large_data = TRUE,
   large_data_size = 900000,
-  facet
+  facet,
+  show_perc = TRUE
 ) {
   test_if_dataframe(x)
   test_if_large_data(x, large_data_size, warn_large_data)
@@ -117,6 +122,12 @@ vis_dat <- function(
       ggplot2::facet_wrap(facets = dplyr::vars({{ facet }}))
   }
 
+  legend_labels <- if (show_perc) {
+    dat_guide_label(vis_dat_data$valueType)
+  } else {
+    ggplot2::waiver()
+  }
+
   # specify a palette ----------------------------------------------------------
-  add_vis_dat_pal(vis_dat_plot, palette)
+  add_vis_dat_pal(vis_dat_plot, palette, labels = legend_labels)
 } # close function
